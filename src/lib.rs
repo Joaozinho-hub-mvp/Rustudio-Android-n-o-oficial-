@@ -30,6 +30,7 @@ pub mod ui_pointer;
 pub mod changelog_screen;
 pub mod update;
 pub mod account_ui;
+pub mod accessory_creator;
 pub mod char_builder;
 pub mod ribbon_quick;
 #[cfg(target_os = "macos")]

@@ -256,6 +256,8 @@ pub struct Editor {
     pub(crate) panel_cache: crate::panel_cache::Panels,
     /// The character builder window (Home / Avatar → Character).
     pub chars: crate::char_builder::CharBuilder,
+    /// The "Create a 3D accessory" section of the Accessory Fitter.
+    pub accessory_creator: crate::accessory_creator::AccessoryCreator,
     /// Places stored on Roblox: File > Open from Roblox, Save to Roblox.
     pub cloud: crate::cloud_ui::CloudUi,
     pub(crate) account_destination: Option<crate::account_ui::Picker>,
@@ -619,6 +621,7 @@ impl RustudioApp {
             props: PropertiesState::default(),
             panel_cache: Default::default(),
             chars: Default::default(),
+            accessory_creator: Default::default(),
             cloud: crate::cloud_ui::CloudUi::new(),
             account_destination: None,
             open_script: Vec::new(),

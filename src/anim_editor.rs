@@ -579,6 +579,14 @@ struct AccessorySlotSpec {
     accessory_type: &'static str,
 }
 
+/// Index of the accessory slot fitted to the body attachment `attachment_name`
+/// (the Accessory Creator picks its slot this way).
+pub(crate) fn accessory_slot_index(attachment_name: &str) -> Option<usize> {
+    ACCESSORY_ATTACH_TARGETS
+        .iter()
+        .position(|s| s.attachment_name == attachment_name)
+}
+
 const ACCESSORY_ATTACH_TARGETS: &[AccessorySlotSpec] = &[
     AccessorySlotSpec {
         label: "Hat (HatAttachment)",
@@ -7636,7 +7644,7 @@ impl Editor {
     /// One-click conversion of a selected `MeshPart` / `Part` into a proper `Accessory`
     /// with `Handle`, matching `Attachment`, and `AccessoryWeld` on the target rig
     /// (spawning an R15 preview dummy automatically if no rig is active).
-    fn convert_part_to_accessory(
+    pub(crate) fn convert_part_to_accessory(
         &mut self,
         part_r: Ref,
         slot_idx: usize,
@@ -7862,6 +7870,8 @@ impl Editor {
         egui::ScrollArea::vertical()
             .scroll_source(anim_scroll_source())
             .show(ui, |ui| {
+                self.accessory_creator_ui(ui);
+
                 // --- 1. Target Rig Bar ---
                 let rig_name = self
                     .ui
