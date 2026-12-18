@@ -422,15 +422,18 @@ jobs:
 
           # Prepare signing keystore once for all 5 APKs (universal + 4 per-ABI)
           KS_ARGS=()
-          if [ -n "${SIGNING_PEM:-}" ]; then
-            printf '%s\n' "$SIGNING_PEM" > /tmp/signing.pem
-            openssl pkcs12 -export -in /tmp/signing.pem -inkey /tmp/signing.pem \
-              -out /tmp/signing.p12 -name rustudio -passout pass:rustudio_ci
-            KS_ARGS=(--ks /tmp/signing.p12 --ks-type PKCS12 --ks-pass pass:rustudio_ci --key-pass pass:rustudio_ci)
-          else
-            echo "::error::ANDROID_SIGNING_PEM secret is required to build release-signed APKs (debug/test signing is disabled)"
-            exit 1
+          if [ -z "${SIGNING_PEM:-}" ]; then
+            # Forks have no ANDROID_SIGNING_PEM secret: sign with a throwaway key made for this run.
+            # Each build then has a different signature, so uninstall the old app before installing a new one.
+            echo "::warning::ANDROID_SIGNING_PEM secret not set; signing with a throwaway key generated for this run"
+            openssl req -x509 -newkey rsa:2048 -nodes -days 10000 -subj "/CN=Rustudio fork" \
+              -keyout /tmp/gen-key.pem -out /tmp/gen-cert.pem
+            SIGNING_PEM="$(cat /tmp/gen-key.pem /tmp/gen-cert.pem)"
           fi
+          printf '%s\n' "$SIGNING_PEM" > /tmp/signing.pem
+          openssl pkcs12 -export -in /tmp/signing.pem -inkey /tmp/signing.pem \
+            -out /tmp/signing.p12 -name rustudio -passout pass:rustudio_ci
+          KS_ARGS=(--ks /tmp/signing.p12 --ks-type PKCS12 --ks-pass pass:rustudio_ci --key-pass pass:rustudio_ci)
 
           align_and_sign() {
             local unsigned_apk="$1"
